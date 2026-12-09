@@ -1,0 +1,115 @@
+# Grant Radar profile: what you work on and where to look.
+# Edit this file, then run `python3 -m grant_radar update` (or wait for the
+# scheduled GitHub Action). Everything here is public if the repo is public.
+
+[researcher]
+# Free-text description. The AI agent reads this when judging fit, so write it
+# the way you would describe your lab to a program officer.
+summary = """
+Computer systems and security researcher at a US university (R1, CS department).
+Interests: operating systems, kernel and systems software security, memory
+safety, fuzzing and program analysis, and using AI/LLMs for systems and
+security problems.
+"""
+# Used by the agent to rule opportunities in or out.
+eligibility = "US institution of higher education; faculty PI"
+career_stage = "faculty"   # e.g. "early-career" makes CAREER / YIP / YFA relevant
+
+# --- Focus areas -----------------------------------------------------------
+# Each keyword found in a title counts 3x, in the description 1x, multiplied
+# by the area's weight. Keywords are matched as whole words/phrases,
+# case-insensitive. Keep them specific: "security" alone matches food security.
+
+[[focus]]
+name = "Systems security"
+weight = 3
+keywords = [
+  "cybersecurity", "cyber security", "software security", "system security",
+  "systems security", "memory safety", "vulnerability", "vulnerabilities",
+  "secure and trustworthy", "trusted computing", "exploit", "malware",
+  "software assurance", "cyberspace", "security and privacy", "security, privacy", "supply chain security", "cyber resilience",
+]
+
+[[focus]]
+name = "Operating systems & systems software"
+weight = 3
+keywords = [
+  "operating system", "operating systems", "kernel", "systems software",
+  "computer systems", "virtualization", "hypervisor", "embedded systems",
+  "firmware", "compiler", "compilers", "runtime systems", "cloud computing",
+  "distributed systems", "cyberinfrastructure",
+]
+
+[[focus]]
+name = "Program analysis & software engineering"
+weight = 2
+keywords = [
+  "fuzzing", "program analysis", "formal verification", "formal methods",
+  "symbolic execution", "software testing", "software engineering",
+  "binary analysis", "reverse engineering", "code generation",
+]
+
+[[focus]]
+name = "AI for systems and security"
+weight = 2
+keywords = [
+  "artificial intelligence", "machine learning", "large language model",
+  "large language models", "AI safety", "AI security", "trustworthy AI",
+  "autonomous cyber", "agentic",
+]
+
+[[focus]]
+name = "Career & general CS programs"
+weight = 1
+keywords = [
+  "computer science", "computer and information science", "computing research",
+  "young investigator", "young faculty", "early career", "CAREER",
+  "broad agency announcement", "research initiation",
+]
+
+# --- Filters ---------------------------------------------------------------
+[filters]
+# An opportunity containing any of these in its title is dropped.
+exclude_title = [
+  "embassy", "public diplomacy", "fellowship for students", "K-12",
+]
+# Opportunities scoring below this are still published, but hidden by default
+# on the site and in agent queries.
+min_score = 3
+
+# --- Sources ---------------------------------------------------------------
+[sources.grants_gov]
+enabled = true
+# Keep everything from agencies whose Grants.gov code starts with one of these
+# (ONR = DOD-ONR, DARPA = DOD-DARPA, AFOSR = DOD-AFOSR, ARO = DOD-AMC, ...).
+agency_prefixes = ["NSF", "DOD", "DOE", "PAMS", "NASA", "DHS", "DOC-NIST"]
+# Also keep opportunities from any other agency that Grants.gov returns for
+# these searches (phrases are searched exactly).
+search_terms = [
+  "cybersecurity", "operating systems", "software security",
+  "memory safety", "formal methods", "artificial intelligence",
+]
+
+[sources.nsf_rss]
+enabled = true
+url = "https://www.nsf.gov/rss/rss_www_funding_pgm_annc_inf.xml"
+
+[sources.darpa_rss]
+enabled = true
+url = "https://www.darpa.mil/rss/opportunities.xml"
+
+# SAM.gov carries DARPA/ONR/AFRL BAAs that never reach Grants.gov. It needs a
+# free API key (sam.gov -> Account Details -> API Key). Set it as the
+# SAM_API_KEY environment variable / GitHub Actions secret; without it this
+# source is skipped.
+[sources.sam_gov]
+enabled = true
+posted_within_days = 120
+organizations = [
+  "DEFENSE ADVANCED RESEARCH PROJECTS AGENCY",
+  "OFFICE OF NAVAL RESEARCH",
+  "AIR FORCE OFFICE OF SCIENTIFIC RESEARCH",
+  "ARMY RESEARCH OFFICE",
+]
+# o = solicitation, p = presolicitation, k = combined synopsis, s = special notice
+notice_types = "o,p,k,s"

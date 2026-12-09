@@ -1,0 +1,48 @@
+name: Update grant radar
+
+on:
+  schedule:
+    # 1st and 15th of each month, 12:00 UTC (cron has no true "every 2 weeks")
+    - cron: "0 12 1,15 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["profile.toml", "grant_radar/**", "site/**", "!site/data/**", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: grant-radar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch opportunities
+        env:
+          SAM_API_KEY: ${{ secrets.SAM_API_KEY }}
+        run: python -m grant_radar update
+      - name: Commit refreshed data
+        run: |
+          git config user.name "grant-radar bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || git commit -m "Update funding opportunities ($(date -u +%F))"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -67,6 +67,18 @@ keywords = [
   "broad agency announcement", "research initiation",
 ]
 
+[[focus]]
+name = "Education & teaching"
+weight = 2
+keywords = [
+  "STEM education", "undergraduate education", "graduate education",
+  "computer science education", "cybersecurity education", "education innovation",
+  "curriculum", "curricula", "teaching", "pedagogy", "educators",
+  "research experiences for undergraduates",
+  "research experiences for teachers", "scholarship", "scholarships",
+  "traineeship", "workforce development",
+]
+
 # --- Filters ---------------------------------------------------------------
 [filters]
 # An opportunity containing any of these in its title is dropped.

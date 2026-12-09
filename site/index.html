@@ -57,6 +57,7 @@
   <div class="controls">
     <input type="search" id="q" placeholder="Search title, agency, description…" aria-label="Search">
     <select id="agency" aria-label="Agency"><option value="">All agencies</option></select>
+    <select id="area" aria-label="Focus area"><option value="">All focus areas</option></select>
     <select id="sort" aria-label="Sort">
       <option value="score">Best match</option>
       <option value="deadline">Deadline</option>
@@ -83,11 +84,12 @@ let data, minScore = 3;
 function daysLeft(iso) { return Math.ceil((new Date(iso + "T23:59:59") - new Date()) / 864e5); }
 
 function render() {
-  const q = $("q").value.trim().toLowerCase(), ag = $("agency").value;
+  const q = $("q").value.trim().toLowerCase(), ag = $("agency").value, area = $("area").value;
   let rows = data.opportunities.filter(o =>
     (!$("relevant").checked || o.score >= minScore) &&
     (!$("newonly").checked || o.is_new) &&
     (!ag || group(o.agency_code) === ag) &&
+    (!area || o.matched.some(m => m.area === area)) &&
     (!q || (o.title + " " + o.agency + " " + o.number + " " + o.description).toLowerCase().includes(q)));
   const sort = $("sort").value;
   if (sort === "deadline") rows.sort((a, b) => (a.close_date || "9999").localeCompare(b.close_date || "9999"));
@@ -119,7 +121,10 @@ fetch("data/opportunities.json").then(r => r.json()).then(d => {
   $("sub").textContent = `${d.counts.relevant} matching of ${d.counts.total} open opportunities · ${d.counts.new} new since last update · refreshed ${when} · focus: ${d.profile.focus.map(f => f.name).join(", ")}`;
   const groups = [...new Set(d.opportunities.map(o => group(o.agency_code)))].sort();
   $("agency").insertAdjacentHTML("beforeend", groups.map(g => `<option>${esc(g)}</option>`).join(""));
-  ["q", "agency", "sort", "relevant", "newonly"].forEach(id => $(id).addEventListener("input", render));
+  $("area").insertAdjacentHTML("beforeend", d.profile.focus.map(f => `<option>${esc(f.name)}</option>`).join(""));
+  const want = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  if (want) $("area").value = (d.profile.focus.find(f => f.name.toLowerCase().includes(want)) || {name: ""}).name;
+  ["q", "agency", "area", "sort", "relevant", "newonly"].forEach(id => $(id).addEventListener("input", render));
   render();
 }).catch(e => { $("sub").textContent = "Could not load data/opportunities.json: " + e; });
 </script>
